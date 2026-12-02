@@ -52,6 +52,7 @@ let isAdminLoggedIn = false;
 let unsubscribe = null;
 let coachUnsubscribe = null;
 let studentGradeUnsubscribe = null;
+let excelOrderUnsubscribe = null;
 let boardUnsubscribe = null;
 let onlineUnsubscribe = null;
 let presenceInterval = null;
@@ -196,6 +197,20 @@ const studentGradeList = document.getElementById('student-grade-list');
 const newStudentGradeName = document.getElementById('new-student-grade-name');
 const newStudentGradeSelect = document.getElementById('new-student-grade-select');
 const addStudentGradeBtn = document.getElementById('add-student-grade-btn');
+
+const manageExcelOrderBtn = document.getElementById('manage-excel-order-btn');
+const openExcelOrderFromStatsBtn = document.getElementById('open-excel-order-from-stats-btn');
+const excelOrderSummaryBadge = document.getElementById('excel-order-summary-badge');
+const excelIncludeZeroStudentsCheckbox = document.getElementById('excel-include-zero-students');
+const excelStudentOrderModal = document.getElementById('excel-student-order-modal');
+const closeExcelOrderModalBtn = document.getElementById('close-excel-order-modal-btn');
+const closeExcelOrderBottomBtn = document.getElementById('close-excel-order-bottom-btn');
+const importOrderFromAllBtn = document.getElementById('import-order-from-all-btn');
+const sortOrderByGradeBtn = document.getElementById('sort-order-by-grade-btn');
+const newExcelOrderNameInput = document.getElementById('new-excel-order-name');
+const addExcelOrderBtn = document.getElementById('add-excel-order-btn');
+const excelOrderListEl = document.getElementById('excel-order-list');
+const excelOrderTotalCountEl = document.getElementById('excel-order-total-count');
 
 const openStatsBtn = document.getElementById('open-stats-btn');
 const nightOnlyCheckbox = document.getElementById('night-only-checkbox');
@@ -374,6 +389,7 @@ function setupFirestoreListener() {
 
   setupCoachFirestoreListener();
   setupStudentGradeFirestoreListener();
+  if (typeof setupExcelOrderFirestoreListener === 'function') setupExcelOrderFirestoreListener();
   setupBoardFirestoreListener();
   setupOnlinePresence();
 

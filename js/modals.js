@@ -560,12 +560,73 @@ document.getElementById('modals-root').innerHTML = `
         </div>
       </div>
 
-      <div class="p-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex gap-2">
-          <button id="export-excel-btn" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition shadow flex items-center gap-1.5"><i class="fa-solid fa-file-excel text-sm"></i> 📥 匯出當前對象報表</button>
-          <button id="export-all-students-excel-btn" class="px-3 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold transition shadow flex items-center gap-1.5"><i class="fa-solid fa-users-rectangle text-sm"></i> 📥 匯出全體學員總表 (.xlsx)</button>
+      <div class="p-3 border-t border-slate-200 bg-slate-50 space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-cyan-50/80 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="open-excel-order-from-stats-btn" class="px-2.5 py-1 bg-cyan-700 hover:bg-cyan-600 text-white rounded-md text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-down-1-9"></i> 設定學員匯出固定排序
+            </button>
+            <span id="excel-order-summary-badge" class="text-[11px] font-bold text-cyan-900 bg-white px-2 py-0.5 rounded border border-cyan-200">已設定 0 位學員順序</span>
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="excel-include-zero-students" class="w-3.5 h-3.5 accent-cyan-700 rounded cursor-pointer">
+            <span>全體總表包含無預約之固定名單學員（時數/金額填 0）</span>
+          </label>
         </div>
-        <button id="close-stats-btn-bottom" class="px-4 py-1.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition shadow">關閉</button>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button id="export-excel-btn" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition shadow flex items-center gap-1.5"><i class="fa-solid fa-file-excel text-sm"></i> 📥 匯出當前對象報表</button>
+            <button id="export-all-students-excel-btn" class="px-3 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold transition shadow flex items-center gap-1.5"><i class="fa-solid fa-users-rectangle text-sm"></i> 📥 匯出全體學員總表 (.xlsx)</button>
+          </div>
+          <button id="close-stats-btn-bottom" class="px-4 py-1.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition shadow">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excel 匯出學員固定排序管理 Modal -->
+  <div id="excel-student-order-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="p-4 bg-cyan-800 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm text-white flex items-center gap-2">
+          <i class="fa-solid fa-arrow-down-1-9"></i>
+          <span>Excel 匯出學員固定排序設定</span>
+        </h3>
+        <button id="close-excel-order-modal-btn" class="text-cyan-200 hover:text-white"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+
+      <div class="p-4 space-y-3 flex-1 overflow-y-auto">
+        <div class="bg-cyan-50 border border-cyan-200 rounded-lg p-2.5 text-[11px] text-cyan-950 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-cyan-900"><i class="fa-solid fa-circle-info mr-1"></i>可提前調整學員輸出順序（儲存後自動同步雲端）：</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="import-order-from-all-btn" class="bg-cyan-700 hover:bg-cyan-600 text-white font-bold px-2.5 py-1 rounded text-[11px] transition shadow-sm">
+                <i class="fa-solid fa-user-plus mr-1"></i>匯入總表與預約學員
+              </button>
+              <button type="button" id="sort-order-by-grade-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-2 py-1 rounded text-[11px] transition">
+                依年級重排
+              </button>
+            </div>
+          </div>
+          <p class="text-slate-600">支援<b>上下拖曳</b>、<b>修改左側順位數字</b>或點擊<b>置頂 / 上移 / 下移 / 置底</b>調整順序。匯出 Excel 時將嚴格依此固定順序排列，並自動填入時段（超過 6 格亦完整展開顯示）、時數與金額。</p>
+        </div>
+
+        <div class="flex gap-2 items-center">
+          <input type="text" id="new-excel-order-name" placeholder="提前輸入欲加入排序的學員姓名..." class="flex-1 text-xs p-2 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500">
+          <button type="button" id="add-excel-order-btn" class="px-3.5 py-2 bg-cyan-700 hover:bg-cyan-600 text-white rounded-md text-xs font-bold transition shadow shrink-0">
+            <i class="fa-solid fa-plus mr-1"></i>加入名單
+          </button>
+        </div>
+
+        <div id="excel-order-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">共 <b id="excel-order-total-count" class="text-cyan-800">0</b> 位固定排序學員</span>
+        <div class="flex gap-2">
+          <button type="button" id="close-excel-order-bottom-btn" class="px-4 py-1.5 bg-cyan-800 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold transition shadow">完成並關閉</button>
+        </div>
       </div>
     </div>
   </div>

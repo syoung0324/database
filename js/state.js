@@ -205,6 +205,8 @@ const excelIncludeZeroStudentsCheckbox = document.getElementById('excel-include-
 const excelStudentOrderModal = document.getElementById('excel-student-order-modal');
 const closeExcelOrderModalBtn = document.getElementById('close-excel-order-modal-btn');
 const closeExcelOrderBottomBtn = document.getElementById('close-excel-order-bottom-btn');
+const syncOrderFirestoreBtn = document.getElementById('sync-order-firestore-btn');
+const excelOrderSyncStatusEl = document.getElementById('excel-order-sync-status');
 const importOrderFromAllBtn = document.getElementById('import-order-from-all-btn');
 const sortOrderByGradeBtn = document.getElementById('sort-order-by-grade-btn');
 const newExcelOrderNameInput = document.getElementById('new-excel-order-name');
@@ -393,34 +395,24 @@ function setupFirestoreListener() {
   setupBoardFirestoreListener();
   setupOnlinePresence();
 
-  const listeningDate = currentDate;
-  if (!bookings[listeningDate]) {
-    bookings[listeningDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
+  if (!bookings[currentDate]) {
+    bookings[currentDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
   }
 
-  const docRef = window.fsDoc(window.db, "bookings", listeningDate);
+  const docRef = window.fsDoc(window.db, "bookings", currentDate);
   unsubscribe = window.fsOnSnapshot(docRef, (docSnap) => {
-    if (docSnap.exists()) {
-      const data = docSnap.data() || {};
-      bookings[listeningDate] = {
-        eventTitle: '',
-        nightOnly: false,
-        hideAllSlots: false,
-        slots: {},
-        ...data,
-        slots: data.slots || {}
-      };
+if (docSnap.exists()) {
+      bookings[currentDate] = docSnap.data();
     } else {
-      bookings[listeningDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
+      bookings[currentDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
+    }
     }
 
-    if (listeningDate === currentDate) {
-      nightOnlyCheckbox.checked = !!bookings[listeningDate].nightOnly;
-      hideDayCheckbox.checked = !!bookings[listeningDate].hideAllSlots;
-      updateViewModeUI();
-      renderGrid();
-      updateEventBannerDisplay();
-    }
+    nightOnlyCheckbox.checked = !!bookings[currentDate].nightOnly;
+    hideDayCheckbox.checked = !!bookings[currentDate].hideAllSlots;
+    updateViewModeUI();
+    renderGrid();
+    updateEventBannerDisplay();
   }, (error) => {
     console.error("Firestore 監聽失敗:", error);
     loadLocalStorageFallback();

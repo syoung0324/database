@@ -36,18 +36,32 @@ function resolveCoachName(rawCoach) {
 }
 
 function normalizePersonKey(str) {
-  return toHalfWidth(str).replace(/\s+/g, '');
+  return toHalfWidth(str || '').replace(/\s+/g, '');
 }
 
-// 將多人/雙人組合標準化（例如「至恩 / 仁皓」與「仁皓/至恩」皆轉為相同鍵值）
-function normalizeStudentKey(str) {
+// 拆解學員名單陣列（支援 / 、全形斜線、頓號、&、+、換行）
+function extractStudentList(str) {
   const half = toHalfWidth(str || '').replace(/\s+/g, '');
-  if (!half) return '';
+  if (!half) return [];
   return half
     .split(/[/／、,&+]/)
-    .filter(Boolean)
+    .map(name => name.trim())
+    .filter(Boolean);
+}
+
+// 產生排序後的標準組合鍵值（供「取消」精準比對用，例如「至恩/仁皓」與「仁皓/至恩」皆轉為「仁皓/至恩」）
+function normalizeStudentKey(str) {
+  return extractStudentList(str)
     .sort((a, b) => a.localeCompare(b, 'zh-Hant'))
     .join('/');
+}
+
+// 檢查兩筆預約是否有任何一位學員重疊（不論順序或單雙人組合）
+function hasOverlappingStudent(existingStudentStr, newStudentStr) {
+  const existingList = extractStudentList(existingStudentStr);
+  const newList = extractStudentList(newStudentStr);
+  if (existingList.length === 0 || newList.length === 0) return false;
+  return newList.some(student => existingList.includes(student));
 }
 
 submitQuickParseBtn.addEventListener('click', async () => {
@@ -199,21 +213,21 @@ submitQuickParseBtn.addEventListener('click', async () => {
       const remainingSlotIndices = [];
 
       task.slotIndices.forEach(sIdx => {
-        let foundCourt = null;
+        let conflictInfo = null;
         for (let c = 0; c < COURTS.length; c++) {
           const existing = daySlots[`${c}_${sIdx}`];
           if (
             existing &&
             existing.type === 'personal' &&
-            normalizeStudentKey(existing.student) === normTaskStudent &&
-            normalizePersonKey(existing.coach || '') === normTaskCoach
+            hasOverlappingStudent(existing.student, task.student)
           ) {
-            foundCourt = c;
+            const existCoach = existing.coach ? `(${existing.coach})` : '';
+            conflictInfo = `${ALL_TIME_SLOTS[sIdx].replace(/\s~\s/g, '-')}(${COURTS[c]} 已約 ${existing.student}${existCoach})`;
             break;
           }
         }
-        if (foundCourt !== null) {
-          duplicatedSlots.push(`${ALL_TIME_SLOTS[sIdx].replace(/\s~\s/g, '-')}(${COURTS[foundCourt]})`);
+        if (conflictInfo) {
+          duplicatedSlots.push(conflictInfo);
         } else {
           remainingSlotIndices.push(sIdx);
         }
@@ -222,7 +236,7 @@ submitQuickParseBtn.addEventListener('click', async () => {
       if (remainingSlotIndices.length === 0) {
         logs.push({
           ok: false,
-          msg: `⚠️ ${task.displayDate} ${duplicatedSlots.join('、')}【${task.student}${coachDisplay}】已存在相同預約，未重複新增其他場地。`
+          msg: `⚠️ ${task.displayDate} ${duplicatedSlots.join('、')}，學員重複不可預約【${task.student}${coachDisplay}】。`
         });
         return;
       }
@@ -230,7 +244,7 @@ submitQuickParseBtn.addEventListener('click', async () => {
       if (duplicatedSlots.length > 0) {
         logs.push({
           ok: false,
-          msg: `⚠️ ${task.displayDate} ${duplicatedSlots.join('、')}【${task.student}${coachDisplay}】已存在預約，已略過該時段。`
+          msg: `⚠️ ${task.displayDate} ${duplicatedSlots.join('、')}，已略過該重疊時段。`
         });
       }
 

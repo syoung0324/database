@@ -135,7 +135,15 @@ function populateStatsTargetSelect() {
       opt.innerText = '-- 此日期/區間無學員紀錄 --';
       statsTargetSelect.appendChild(opt);
     } else {
-      studentSet.forEach(s => {
+      const sortedStudents = Array.from(studentSet).sort((a, b) => {
+        if (typeof getStudentCustomRank === 'function') {
+          const rA = getStudentCustomRank(a);
+          const rB = getStudentCustomRank(b);
+          if (rA !== rB) return rA - rB;
+        }
+        return a.localeCompare(b, 'zh-Hant');
+      });
+      sortedStudents.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s;
         opt.innerText = s;

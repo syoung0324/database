@@ -1,15 +1,40 @@
 // ==========================================
 // 管理者自訂學員固定排序設定 + 輸出 Excel (.xlsx) 報表功能
-// （支援動態展開超過 6 格的訓練時段，完整填入所有時段、時數與金額）
+// （支援 Firestore 跨電腦/手機即時雙向同步 + 動態展開超過 6 格的訓練時段）
 // ==========================================
 let customStudentOrder = JSON.parse(localStorage.getItem('badminton_excel_student_order_v1')) || [];
 if (!Array.isArray(customStudentOrder)) customStudentOrder = [];
 customStudentOrder = [...new Set(customStudentOrder.map(n => toHalfWidth(n)).filter(Boolean))];
+let hasSyncedExcelOrderFromCloud = false;
+
+function formatSyncTimeStr(dateObj = new Date()) {
+  const hh = String(dateObj.getHours()).padStart(2, '0');
+  const mm = String(dateObj.getMinutes()).padStart(2, '0');
+  const ss = String(dateObj.getSeconds()).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function setExcelOrderSyncStatus(state, detailText = '') {
+  if (!excelOrderSyncStatusEl) return;
+  if (state === 'syncing') {
+    excelOrderSyncStatusEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/60 flex items-center gap-1';
+    excelOrderSyncStatusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${detailText || '正在同步至 Firestore...'}`;
+  } else if (state === 'synced') {
+    excelOrderSyncStatusEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/25 text-lime-200 border border-lime-400/60 flex items-center gap-1';
+    excelOrderSyncStatusEl.innerHTML = `<i class="fa-solid fa-cloud-check"></i> ${detailText || `已同步雲端 (${formatSyncTimeStr()})`}`;
+  } else if (state === 'error') {
+    excelOrderSyncStatusEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-600/80 text-white border border-rose-300 flex items-center gap-1';
+    excelOrderSyncStatusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${detailText || '雲端同步失敗'}`;
+  } else {
+    excelOrderSyncStatusEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-950/70 text-cyan-200 border border-cyan-500/50 flex items-center gap-1';
+    excelOrderSyncStatusEl.innerHTML = `<i class="fa-solid fa-cloud"></i> ${detailText || '等待連線 Firestore...'}`;
+  }
+}
 
 function updateExcelOrderBadge() {
   if (excelOrderSummaryBadge) {
     excelOrderSummaryBadge.innerText = customStudentOrder.length > 0
-      ? `已設定 ${customStudentOrder.length} 位學員固定順序`
+      ? `已設定 ${customStudentOrder.length} 位學員固定順序（雲端同步）`
       : '尚未設定固定順序（目前依年級預設）';
   }
   if (excelOrderTotalCountEl) {
@@ -17,37 +42,144 @@ function updateExcelOrderBadge() {
   }
 }
 
-function saveCustomStudentOrder() {
+function saveCustomStudentOrder(showAlertOnError = false) {
   customStudentOrder = [...new Set(customStudentOrder.map(n => toHalfWidth(n)).filter(Boolean))];
   localStorage.setItem('badminton_excel_student_order_v1', JSON.stringify(customStudentOrder));
   updateExcelOrderBadge();
-  if (window.db) {
-    const orderDocRef = window.fsDoc(window.db, "settings", "excelStudentOrder");
-    window.fsSetDoc(orderDocRef, { order: customStudentOrder }).catch(err => {
+
+  if (!window.db || !window.fsDoc || !window.fsSetDoc) {
+    setExcelOrderSyncStatus('offline', '僅暫存本機（尚未連線資料庫）');
+    return Promise.resolve(false);
+  }
+
+  setExcelOrderSyncStatus('syncing', '正在同步至 Firestore...');
+  const nowIso = new Date().toISOString();
+  const orderDocRef = window.fsDoc(window.db, "settings", "excelStudentOrder");
+  return window.fsSetDoc(orderDocRef, {
+    order: customStudentOrder,
+    count: customStudentOrder.length,
+    updatedAt: nowIso
+  })
+    .then(() => {
+      hasSyncedExcelOrderFromCloud = true;
+      setExcelOrderSyncStatus('synced', `已同步雲端 (${formatSyncTimeStr()})`);
+      return true;
+    })
+    .catch(err => {
       console.error("學員匯出固定排序儲存失敗:", err);
+      setExcelOrderSyncStatus('error', '雲端寫入失敗，請檢查 Firestore 權限');
+      if (showAlertOnError) {
+        alert('學員排序名單寫入 Firestore 失敗，請確認網路連線或 Firestore 安全規則是否允許寫入 settings/excelStudentOrder！');
+      }
+      return false;
     });
+}
+
+async function syncExcelOrderNow(interactive = false) {
+  if (!window.db || !window.fsDoc || !window.fsGetDoc) {
+    setExcelOrderSyncStatus('offline', '尚未連線 Firestore');
+    if (interactive) alert('尚未連線至 Firestore 資料庫，請稍候再試！');
+    return;
+  }
+
+  setExcelOrderSyncStatus('syncing', '正在與 Firestore 雙向同步...');
+  try {
+    const orderDocRef = window.fsDoc(window.db, "settings", "excelStudentOrder");
+    const docSnap = await window.fsGetDoc(orderDocRef);
+
+    if (docSnap.exists() && Array.isArray(docSnap.data().order) && docSnap.data().order.length > 0) {
+      // 若雲端已有資料且本機有尚未上傳的本機資料（首次遷移情境），合併保留雲端順序並補入本機新增項；否則直接以雲端為準
+      const cloudOrder = [...new Set(docSnap.data().order.map(n => toHalfWidth(n)).filter(Boolean))];
+      if (!hasSyncedExcelOrderFromCloud && customStudentOrder.length > 0) {
+        const merged = [...cloudOrder];
+        const cloudSet = new Set(cloudOrder);
+        let hasExtraLocal = false;
+        customStudentOrder.forEach(localName => {
+          if (!cloudSet.has(localName)) {
+            merged.push(localName);
+            cloudSet.add(localName);
+            hasExtraLocal = true;
+          }
+        });
+        customStudentOrder = merged;
+        localStorage.setItem('badminton_excel_student_order_v1', JSON.stringify(customStudentOrder));
+        updateExcelOrderBadge();
+        renderExcelStudentOrderList();
+        if (hasExtraLocal) {
+          await saveCustomStudentOrder(interactive);
+        } else {
+          hasSyncedExcelOrderFromCloud = true;
+          setExcelOrderSyncStatus('synced', `已載入雲端名單 (${formatSyncTimeStr()})`);
+        }
+      } else {
+        customStudentOrder = cloudOrder;
+        localStorage.setItem('badminton_excel_student_order_v1', JSON.stringify(customStudentOrder));
+        hasSyncedExcelOrderFromCloud = true;
+        updateExcelOrderBadge();
+        renderExcelStudentOrderList();
+        setExcelOrderSyncStatus('synced', `已同步雲端 (${formatSyncTimeStr()})`);
+      }
+      if (interactive) {
+        alert(`已成功與 Firestore 雲端同步！目前共 ${customStudentOrder.length} 位固定排序學員。`);
+      }
+    } else if (customStudentOrder.length > 0) {
+      // 雲端尚無資料，自動將本機排好的名單（例如 44 位學員）上傳至 Firestore
+      const ok = await saveCustomStudentOrder(interactive);
+      if (ok && interactive) {
+        alert(`已將本機 ${customStudentOrder.length} 位學員排序名單上傳至 Firestore 雲端！其他電腦與手機現在都能看到相同排序。`);
+      }
+    } else {
+      hasSyncedExcelOrderFromCloud = true;
+      setExcelOrderSyncStatus('synced', '雲端目前無排序名單');
+      if (interactive) {
+        alert('雲端與本機目前皆尚無學員排序名單，請先新增或匯入學員！');
+      }
+    }
+  } catch (err) {
+    console.error("手動同步學員排序失敗:", err);
+    setExcelOrderSyncStatus('error', '雲端讀取/同步失敗');
+    if (interactive) {
+      alert('連線 Firestore 同步學員排序時發生錯誤，請檢查網路或資料庫規則！');
+    }
   }
 }
 
 function setupExcelOrderFirestoreListener() {
   updateExcelOrderBadge();
-  if (!window.db) return;
+  if (!window.db) {
+    setExcelOrderSyncStatus('offline', '尚未連線 Firestore');
+    return;
+  }
   if (excelOrderUnsubscribe) excelOrderUnsubscribe();
 
+  setExcelOrderSyncStatus('syncing', '連線雲端監聽中...');
   const orderDocRef = window.fsDoc(window.db, "settings", "excelStudentOrder");
   excelOrderUnsubscribe = window.fsOnSnapshot(orderDocRef, (docSnap) => {
     if (docSnap.exists() && Array.isArray(docSnap.data().order)) {
-      customStudentOrder = [...new Set(docSnap.data().order.map(n => toHalfWidth(n)).filter(Boolean))];
+      const cloudOrder = [...new Set(docSnap.data().order.map(n => toHalfWidth(n)).filter(Boolean))];
+      // 若雲端為空陣列但本機有資料且尚未完成初次同步，則自動推送本機名單上雲端
+      if (cloudOrder.length === 0 && customStudentOrder.length > 0 && !hasSyncedExcelOrderFromCloud) {
+        saveCustomStudentOrder(false);
+        return;
+      }
+      customStudentOrder = cloudOrder;
       localStorage.setItem('badminton_excel_student_order_v1', JSON.stringify(customStudentOrder));
+      hasSyncedExcelOrderFromCloud = true;
       updateExcelOrderBadge();
+      setExcelOrderSyncStatus('synced', `已與雲端即時同步 (${formatSyncTimeStr()})`);
       if (excelStudentOrderModal && !excelStudentOrderModal.classList.contains('hidden')) {
         renderExcelStudentOrderList();
       }
     } else if (customStudentOrder.length > 0) {
-      saveCustomStudentOrder();
+      // Firestore 尚無此文件，但本機已有排序名單 -> 立即自動上傳至 Firestore
+      saveCustomStudentOrder(false);
+    } else {
+      hasSyncedExcelOrderFromCloud = true;
+      setExcelOrderSyncStatus('synced', '已連線雲端（尚無名單）');
     }
   }, (err) => {
     console.error("學員匯出固定排序 Firestore 監聽失敗:", err);
+    setExcelOrderSyncStatus('error', '雲端監聽失敗');
   });
 }
 
@@ -63,7 +195,7 @@ function moveStudentOrder(fromIdx, toIdx) {
   if (fromIdx === clampedTo) return;
   const [moved] = customStudentOrder.splice(fromIdx, 1);
   customStudentOrder.splice(clampedTo, 0, moved);
-  saveCustomStudentOrder();
+  saveCustomStudentOrder(true);
   renderExcelStudentOrderList();
 }
 
@@ -198,7 +330,7 @@ function renderExcelStudentOrderList() {
     btn.addEventListener('click', () => {
       const i = parseInt(btn.dataset.index, 10);
       customStudentOrder.splice(i, 1);
-      saveCustomStudentOrder();
+      saveCustomStudentOrder(true);
       renderExcelStudentOrderList();
     });
   });
@@ -209,6 +341,8 @@ function openExcelStudentOrderModal() {
   if (newExcelOrderNameInput) newExcelOrderNameInput.value = '';
   renderExcelStudentOrderList();
   if (excelStudentOrderModal) excelStudentOrderModal.classList.remove('hidden');
+  // 開啟時立即向 Firestore 確認同步狀態（若雲端尚未建立則自動上傳本機名單）
+  syncExcelOrderNow(false);
 }
 
 if (manageExcelOrderBtn) {
@@ -217,11 +351,17 @@ if (manageExcelOrderBtn) {
 if (openExcelOrderFromStatsBtn) {
   openExcelOrderFromStatsBtn.addEventListener('click', openExcelStudentOrderModal);
 }
+if (syncOrderFirestoreBtn) {
+  syncOrderFirestoreBtn.addEventListener('click', () => syncExcelOrderNow(true));
+}
 if (closeExcelOrderModalBtn) {
   closeExcelOrderModalBtn.addEventListener('click', () => excelStudentOrderModal.classList.add('hidden'));
 }
 if (closeExcelOrderBottomBtn) {
-  closeExcelOrderBottomBtn.addEventListener('click', () => excelStudentOrderModal.classList.add('hidden'));
+  closeExcelOrderBottomBtn.addEventListener('click', async () => {
+    await saveCustomStudentOrder(true);
+    excelStudentOrderModal.classList.add('hidden');
+  });
 }
 
 if (addExcelOrderBtn) {
@@ -240,7 +380,7 @@ if (addExcelOrderBtn) {
       }
     });
     if (added > 0) {
-      saveCustomStudentOrder();
+      saveCustomStudentOrder(true);
       renderExcelStudentOrderList();
       newExcelOrderNameInput.value = '';
     } else {
@@ -291,9 +431,9 @@ if (importOrderFromAllBtn) {
     });
 
     if (addedCount > 0) {
-      saveCustomStudentOrder();
+      saveCustomStudentOrder(true);
       renderExcelStudentOrderList();
-      alert(`已成功匯入 ${addedCount} 位新學員至固定排序清單（既有順序保持不變）！`);
+      alert(`已成功匯入 ${addedCount} 位新學員至固定排序清單並同步至 Firestore（既有順序保持不變）！`);
     } else {
       alert('所有總表及已載入預約中的學員皆已在排序清單內！');
     }
@@ -310,7 +450,7 @@ if (sortOrderByGradeBtn) {
       if (rankA !== rankB) return rankA - rankB;
       return a.localeCompare(b, 'zh-Hant');
     });
-    saveCustomStudentOrder();
+    saveCustomStudentOrder(true);
     renderExcelStudentOrderList();
   });
 }

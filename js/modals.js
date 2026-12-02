@@ -588,19 +588,27 @@ document.getElementById('modals-root').innerHTML = `
   <!-- Excel 匯出學員固定排序管理 Modal -->
   <div id="excel-student-order-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden flex flex-col max-h-[88vh]">
-      <div class="p-4 bg-cyan-800 text-white flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-sm text-white flex items-center gap-2">
-          <i class="fa-solid fa-arrow-down-1-9"></i>
-          <span>Excel 匯出學員固定排序設定</span>
-        </h3>
-        <button id="close-excel-order-modal-btn" class="text-cyan-200 hover:text-white"><i class="fa-solid fa-xmark text-base"></i></button>
+      <div class="p-4 bg-cyan-800 text-white flex items-center justify-between shrink-0 gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-arrow-down-1-9"></i>
+            <span>Excel 匯出學員固定排序設定</span>
+          </h3>
+          <span id="excel-order-sync-status" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-950/70 text-cyan-200 border border-cyan-500/50 flex items-center gap-1">
+            <i class="fa-solid fa-cloud"></i> 檢查雲端同步狀態...
+          </span>
+        </div>
+        <button id="close-excel-order-modal-btn" class="text-cyan-200 hover:text-white shrink-0"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
 
       <div class="p-4 space-y-3 flex-1 overflow-y-auto">
         <div class="bg-cyan-50 border border-cyan-200 rounded-lg p-2.5 text-[11px] text-cyan-950 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-cyan-900"><i class="fa-solid fa-circle-info mr-1"></i>可提前調整學員輸出順序（儲存後自動同步雲端）：</span>
+            <span class="font-bold text-cyan-900"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>即時同步 Firestore（所有電腦與手機共用同一份排序）：</span>
             <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="sync-order-firestore-btn" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-2.5 py-1 rounded text-[11px] transition shadow-sm">
+                <i class="fa-solid fa-rotate mr-1"></i>立即同步雲端
+              </button>
               <button type="button" id="import-order-from-all-btn" class="bg-cyan-700 hover:bg-cyan-600 text-white font-bold px-2.5 py-1 rounded text-[11px] transition shadow-sm">
                 <i class="fa-solid fa-user-plus mr-1"></i>匯入總表與預約學員
               </button>
@@ -609,7 +617,7 @@ document.getElementById('modals-root').innerHTML = `
               </button>
             </div>
           </div>
-          <p class="text-slate-600">支援<b>上下拖曳</b>、<b>修改左側順位數字</b>或點擊<b>置頂 / 上移 / 下移 / 置底</b>調整順序。匯出 Excel 時將嚴格依此固定順序排列，並自動填入時段（超過 6 格亦完整展開顯示）、時數與金額。</p>
+          <p class="text-slate-600">支援<b>上下拖曳</b>、<b>修改左側順位數字</b>或點擊<b>置頂 / 上移 / 下移 / 置底</b>調整順序。每次調整皆會自動寫入 Firestore 資料庫（<code>settings/excelStudentOrder</code>），其他電腦與手機開啟即同步顯示相同排序。</p>
         </div>
 
         <div class="flex gap-2 items-center">
@@ -625,7 +633,9 @@ document.getElementById('modals-root').innerHTML = `
       <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
         <span class="text-[11px] text-slate-500">共 <b id="excel-order-total-count" class="text-cyan-800">0</b> 位固定排序學員</span>
         <div class="flex gap-2">
-          <button type="button" id="close-excel-order-bottom-btn" class="px-4 py-1.5 bg-cyan-800 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold transition shadow">完成並關閉</button>
+          <button type="button" id="close-excel-order-bottom-btn" class="px-4 py-1.5 bg-cyan-800 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold transition shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i> 同步至雲端並關閉
+          </button>
         </div>
       </div>
     </div>

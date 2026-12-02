@@ -402,7 +402,22 @@ function setupFirestoreListener() {
     if (docSnap.exists()) {
       bookings[currentDate] = docSnap.data();
     } else {
-      bookings[currentDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
+      if (currentDate === new Date().toISOString().split('T')[0] && Object.keys(bookings[currentDate].slots || {}).length === 0) {
+        bookings[currentDate] = {
+          eventTitle: '期中考要認真喔',
+          nightOnly: false,
+          hideAllSlots: false,
+          slots: {
+            '0_11': { student: '以家/非非', coach: '彭教練', timeNote: '18:20-19:20', type: 'personal', grade: '三年級' },
+            '0_12': { student: '峻誠', coach: '彭教練', timeNote: '', type: 'personal', grade: '四年級' },
+            '1_11': { student: '展誠', coach: '彭教練', timeNote: '', type: 'personal', grade: '二年級' },
+            '2_12': { student: '宇澄', coach: '盧教練', timeNote: '19:00-20:00', type: 'personal', grade: '一年級' }
+          }
+        };
+        saveData();
+      } else {
+        bookings[currentDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
+      }
     }
 
     nightOnlyCheckbox.checked = !!bookings[currentDate].nightOnly;

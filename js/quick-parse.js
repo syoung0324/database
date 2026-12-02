@@ -39,6 +39,17 @@ function normalizePersonKey(str) {
   return toHalfWidth(str).replace(/\s+/g, '');
 }
 
+// 將多人/雙人組合標準化（例如「至恩 / 仁皓」與「仁皓/至恩」皆轉為相同鍵值）
+function normalizeStudentKey(str) {
+  const half = toHalfWidth(str || '').replace(/\s+/g, '');
+  if (!half) return '';
+  return half
+    .split(/[/／、,&+]/)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, 'zh-Hant'))
+    .join('/');
+}
+
 submitQuickParseBtn.addEventListener('click', async () => {
   if (!isAdminLoggedIn) return;
   const rawText = quickParseTextarea.value;
@@ -180,7 +191,7 @@ submitQuickParseBtn.addEventListener('click', async () => {
     const candidateCourts = task.specifiedCourtIdx !== null ? [task.specifiedCourtIdx] : [0, 1, 2];
     const coachDisplay = task.coach ? `(${task.coach})` : '';
     const autoGrade = getBookingGradeFromMaster(task.student, '');
-    const normTaskStudent = normalizePersonKey(task.student);
+    const normTaskStudent = normalizeStudentKey(task.student);
     const normTaskCoach = normalizePersonKey(task.coach);
 
     if (task.action === 'add') {
@@ -194,7 +205,7 @@ submitQuickParseBtn.addEventListener('click', async () => {
           if (
             existing &&
             existing.type === 'personal' &&
-            normalizePersonKey(existing.student) === normTaskStudent &&
+            normalizeStudentKey(existing.student) === normTaskStudent &&
             normalizePersonKey(existing.coach || '') === normTaskCoach
           ) {
             foundCourt = c;
@@ -287,7 +298,7 @@ submitQuickParseBtn.addEventListener('click', async () => {
           if (
             existing &&
             existing.type === 'personal' &&
-            normalizePersonKey(existing.student) === normTaskStudent
+            normalizeStudentKey(existing.student) === normTaskStudent
           ) {
             if (!normTaskCoach || normalizePersonKey(existing.coach || '') === normTaskCoach) {
               delete daySlots[key];

@@ -88,6 +88,10 @@ hideDayCheckbox.addEventListener('change', (e) => {
     bookings[currentDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
   }
   bookings[currentDate].hideAllSlots = e.target.checked;
+  if (e.target.checked) {
+    selectedCells.clear();
+    updateActionBar();
+  }
   saveData();
   renderGrid();
 });
@@ -340,11 +344,22 @@ window.addEventListener('resize', () => {
 
 function renderDateTabs() {
   dateTabsBar.innerHTML = '';
-  const curr = new Date(currentDate);
+  const safeDateStr = /^\d{4}-\d{2}-\d{2}$/.test(currentDate)
+    ? currentDate
+    : new Date().toISOString().split('T')[0];
+  currentDate = safeDateStr;
+  datePicker.value = currentDate;
+
+  const [y, m, day] = currentDate.split('-').map(Number);
+  const curr = new Date(y, m - 1, day);
+
   for (let i = -3; i <= 3; i++) {
     const d = new Date(curr);
     d.setDate(d.getDate() + i);
-    const dStr = d.toISOString().split('T')[0];
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const dStr = `${yyyy}-${mm}-${dd}`;
     const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     const label = `${d.getMonth() + 1}/${d.getDate()} (${weekDays[d.getDay()]})`;
     const isActive = dStr === currentDate;
@@ -360,12 +375,7 @@ function renderDateTabs() {
     }
     tab.innerText = label;
     tab.onclick = () => {
-      currentDate = dStr;
-      datePicker.value = currentDate;
-      selectedCells.clear();
-      setupFirestoreListener();
-      renderDateTabs();
-      updateActionBar();
+      switchToDate(dStr);
     };
     dateTabsBar.appendChild(tab);
   }
@@ -387,16 +397,28 @@ function renderGrid() {
   updateEventBannerDisplay();
 
   const isNightOnly = !!dayData.nightOnly;
-  const isHiddenForUser = !!dayData.hideAllSlots && !isAdminLoggedIn;
+  const isDayHidden = !!dayData.hideAllSlots;
 
-  if (isHiddenForUser) {
+  if (isDayHidden) {
+    const adminHintHtml = isAdminLoggedIn
+      ? `<div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-xs font-bold shadow-xs">
+           <i class="fa-solid fa-eye-slash"></i>
+           <span>管理員模式：目前已勾選「隱藏當日所有預約時段」，取消勾選即可恢復顯示時段表</span>
+         </div>`
+      : '';
+
     gridTable.innerHTML = `
-      <div class="flex-1 flex flex-col items-center justify-center p-12 text-center bg-slate-50">
-        <div class="bg-rose-100 p-4 rounded-full text-rose-600 mb-3 text-2xl">
-          <i class="fa-solid fa-eye-slash"></i>
-        </div>
-        <h3 class="text-base font-bold text-slate-700 mb-1">今日時段暫不開放檢視與預約</h3>
-        <p class="text-xs text-slate-500">管理員已暫時隱藏此日期的預約時段，請切換其他日期或稍後再試。</p>
+      <div class="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 text-center bg-amber-50/40 select-none">
+        <img
+          src="images/當日不開放預約公告.png"
+          onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='當日不開放預約公告.png';}else{this.style.display='none';}"
+          alt="當日不開放預約"
+          class="w-full max-w-[440px] sm:max-w-[520px] h-auto object-contain rounded-2xl shadow-md border-2 border-amber-200/80 bg-white"
+        >
+        <p class="mt-3 text-xs sm:text-sm font-bold text-slate-600">
+          當日時段暫不開放預約，請切換其他日期查詢。
+        </p>
+        ${adminHintHtml}
       </div>
     `;
     return;
@@ -730,40 +752,50 @@ deleteBookingBtn.addEventListener('click', () => {
   }
 });
 
-datePicker.addEventListener('change', (e) => {
-  currentDate = e.target.value;
+function switchToDate(newDateStr) {
+  if (!newDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(newDateStr)) {
+    datePicker.value = currentDate;
+    return;
+  }
+  currentDate = newDateStr;
+  datePicker.value = currentDate;
   selectedCells.clear();
+
+  if (!bookings[currentDate]) {
+    bookings[currentDate] = { eventTitle: '', nightOnly: false, hideAllSlots: false, slots: {} };
+  }
+  nightOnlyCheckbox.checked = !!bookings[currentDate].nightOnly;
+  hideDayCheckbox.checked = !!bookings[currentDate].hideAllSlots;
+
   renderDateTabs();
-  setupFirestoreListener();
+  renderGrid();
+  updateEventBannerDisplay();
   updateActionBar();
+  setupFirestoreListener();
+}
+
+datePicker.addEventListener('change', (e) => {
+  switchToDate(e.target.value);
 });
 
 prevDayBtn.addEventListener('click', () => {
-  const d = new Date(currentDate);
-  d.setDate(d.getDate() - 1);
-  currentDate = d.toISOString().split('T')[0];
-  selectedCells.clear();
-  renderDateTabs();
-  setupFirestoreListener();
-  updateActionBar();
+  const [y, m, day] = currentDate.split('-').map(Number);
+  const d = new Date(y, m - 1, day - 1);
+  const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  switchToDate(dStr);
 });
 
 nextDayBtn.addEventListener('click', () => {
-  const d = new Date(currentDate);
-  d.setDate(d.getDate() + 1);
-  currentDate = d.toISOString().split('T')[0];
-  selectedCells.clear();
-  renderDateTabs();
-  setupFirestoreListener();
-  updateActionBar();
+  const [y, m, day] = currentDate.split('-').map(Number);
+  const d = new Date(y, m - 1, day + 1);
+  const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  switchToDate(dStr);
 });
 
 todayBtn.addEventListener('click', () => {
-  currentDate = new Date().toISOString().split('T')[0];
-  selectedCells.clear();
-  renderDateTabs();
-  setupFirestoreListener();
-  updateActionBar();
+  const now = new Date();
+  const dStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  switchToDate(dStr);
 });
 
 clearDayBtn.addEventListener('click', () => {

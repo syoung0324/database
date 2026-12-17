@@ -9,14 +9,14 @@ body {
   width: 6px;
 }
 .grid-scroll::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #FEF6E4;
 }
 .grid-scroll::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #8BD3DD;
   border-radius: 4px;
 }
 .grid-scroll::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #001858;
 }
 
 .sticky-col {
@@ -70,7 +70,7 @@ body {
   bottom: -7px;
   width: 18px;
   height: 18px;
-  background: #0284c7;
+  background: #F582AE;
   border: 2px solid #ffffff;
   border-radius: 9999px;
   cursor: nwse-resize;
@@ -89,11 +89,19 @@ body {
   transform: translateY(-50%);
   width: 12px;
   height: 28px;
-  background: #0284c7;
+  background: #F582AE;
   border: 2px solid #ffffff;
   border-radius: 9999px;
   cursor: ew-resize;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
   z-index: 15;
   touch-action: none;
+}
+/* Happy Hues 插畫風全域微調 */
+body {
+  background-color: #FEF6E4;
+  color: #001858;
+}
+.grid-scroll::-webkit-scrollbar-thumb {
+  border: 1px solid #001858;
 }

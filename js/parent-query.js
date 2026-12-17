@@ -1,47 +1,56 @@
 // ==========================================
 // 家長快速查詢功能（僅選月份與選手名單 -> 行事曆風格帶出當月個練排程）
+// 風格主題：陽光黃 (#FFD803) + 冰薄荷藍 (#E3F6F5) + 深海軍藍線框 (#232136)
 // ==========================================
 (function initParentQuickQueryModule() {
   const modalsRoot = document.getElementById('modals-root');
   if (modalsRoot && !document.getElementById('parent-query-modal')) {
     const modalWrapper = document.createElement('div');
     modalWrapper.innerHTML = `
-      <!-- 家長快速查詢視窗 -->
-      <div id="parent-query-modal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
-          <!-- 標題列 -->
-          <div class="px-4 py-3 bg-gradient-to-r from-teal-800 via-emerald-800 to-teal-900 text-white flex items-center justify-between shrink-0">
+      <!-- 家長快速查詢視窗（可愛插畫風瀏覽器視窗配色） -->
+      <div id="parent-query-modal" class="hidden fixed inset-0 bg-[#232136]/55 backdrop-blur-[2px] z-50 flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl border-[3px] border-[#232136] shadow-[6px_6px_0px_#232136] w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
+          <!-- 標題列（模擬圖片中冰薄荷藍瀏覽器頂列 + 三圓點 + 微笑小太陽） -->
+          <div class="px-3 sm:px-4 py-2.5 bg-[#E3F6F5] border-b-[3px] border-[#232136] flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="bg-teal-400 text-slate-950 p-2 rounded-xl shadow-inner shrink-0">
-                <i class="fa-solid fa-calendar-check text-base sm:text-lg"></i>
+              <!-- 三圓點視窗裝飾 -->
+              <div class="hidden sm:flex items-center gap-1.5 mr-1 shrink-0" aria-hidden="true">
+                <span class="w-3 h-3 rounded-full bg-[#FFD803] border-2 border-[#232136]"></span>
+                <span class="w-3 h-3 rounded-full bg-white border-2 border-[#232136]"></span>
+                <span class="w-3 h-3 rounded-full bg-white border-2 border-[#232136]"></span>
+              </div>
+              <!-- 小太陽徽章 -->
+              <div class="w-9 h-9 rounded-full bg-[#FFD803] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] flex items-center justify-center shrink-0 text-lg leading-none select-none">
+                ☀️
               </div>
               <div class="min-w-0">
-                <h3 class="font-black text-sm sm:text-base tracking-wide flex items-center gap-2">
+                <h3 class="font-black text-sm sm:text-base text-[#232136] tracking-wide flex flex-wrap items-center gap-1.5">
                   <span>家長快速查詢｜選手月曆排程</span>
-                  <span class="hidden sm:inline-block text-[10px] bg-teal-950/70 text-teal-200 border border-teal-400/40 px-2 py-0.5 rounded-full font-bold">個人練習專屬行事曆</span>
+                  <span class="hidden sm:inline-block text-[10px] bg-[#FFD803] text-[#232136] border-2 border-[#232136] px-2 py-0.5 rounded-full font-black">個練專屬行事曆</span>
                 </h3>
-                <p class="text-[11px] text-teal-100/90 truncate">選擇查詢月份與選手姓名，立即以月曆檢視當月全部個練時段與場地</p>
+                <p class="text-[11px] text-[#232136]/80 font-semibold truncate">選擇查詢月份與選手姓名，立即以可愛月曆檢視當月全部個練時段</p>
               </div>
             </div>
-            <button type="button" id="close-parent-query-btn" class="text-teal-100 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition shrink-0" title="關閉視窗">
-              <i class="fa-solid fa-xmark text-xl"></i>
+            <button type="button" id="close-parent-query-btn" class="w-8 h-8 rounded-full bg-white hover:bg-[#FFD803] text-[#232136] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center transition shrink-0" title="關閉視窗">
+              <i class="fa-solid fa-xmark text-base font-black"></i>
             </button>
           </div>
 
           <!-- 篩選區：僅提供「查詢月份」與「選手名單」 -->
-          <div class="px-3 sm:px-5 py-3 bg-teal-50/80 border-b border-teal-200/80 shrink-0">
+          <div class="px-3 sm:px-5 py-3 bg-[#F3FBFB] border-b-2 border-[#232136] shrink-0">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
               <!-- 1. 查詢月份 -->
               <div>
-                <label for="parent-query-month" class="block text-xs font-extrabold text-teal-950 mb-1">
-                  <i class="fa-regular fa-calendar mr-1 text-teal-700"></i>1. 選擇查詢月份
+                <label for="parent-query-month" class="block text-xs font-black text-[#232136] mb-1.5 flex items-center gap-1">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#FFD803] border border-[#232136] text-[10px]">1</span>
+                  <span>選擇查詢月份</span>
                 </label>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" id="parent-prev-month-btn" class="px-2.5 py-2 bg-white hover:bg-teal-100 text-teal-900 border border-teal-300 rounded-lg text-xs font-bold transition shadow-2xs shrink-0" title="上個月">
+                  <button type="button" id="parent-prev-month-btn" class="px-2.5 py-2 bg-white hover:bg-[#FFD803] text-[#232136] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-xl text-xs font-black transition shrink-0" title="上個月">
                     <i class="fa-solid fa-chevron-left"></i> 上月
                   </button>
-                  <input type="month" id="parent-query-month" class="flex-1 bg-white border border-teal-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-2xs">
-                  <button type="button" id="parent-next-month-btn" class="px-2.5 py-2 bg-white hover:bg-teal-100 text-teal-900 border border-teal-300 rounded-lg text-xs font-bold transition shadow-2xs shrink-0" title="下個月">
+                  <input type="month" id="parent-query-month" class="flex-1 bg-white border-2 border-[#232136] rounded-xl px-3 py-1.5 text-sm font-extrabold text-[#232136] focus:outline-none focus:ring-2 focus:ring-[#FFD803] shadow-[2px_2px_0px_#232136]">
+                  <button type="button" id="parent-next-month-btn" class="px-2.5 py-2 bg-white hover:bg-[#FFD803] text-[#232136] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-xl text-xs font-black transition shrink-0" title="下個月">
                     下月 <i class="fa-solid fa-chevron-right"></i>
                   </button>
                 </div>
@@ -49,14 +58,15 @@
 
               <!-- 2. 選手名單 -->
               <div>
-                <label for="parent-query-student" class="block text-xs font-extrabold text-teal-950 mb-1">
-                  <i class="fa-solid fa-user-check mr-1 text-teal-700"></i>2. 選擇選手名單
+                <label for="parent-query-student" class="block text-xs font-black text-[#232136] mb-1.5 flex items-center gap-1">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#FFD803] border border-[#232136] text-[10px]">2</span>
+                  <span>選擇選手名單</span>
                 </label>
                 <div class="flex items-center gap-2">
-                  <select id="parent-query-student" class="flex-1 bg-white border border-teal-300 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-2xs">
+                  <select id="parent-query-student" class="flex-1 bg-white border-2 border-[#232136] rounded-xl px-3 py-2 text-sm font-extrabold text-[#232136] focus:outline-none focus:ring-2 focus:ring-[#FFD803] shadow-[2px_2px_0px_#232136]">
                     <option value="">-- 請選擇選手 --</option>
                   </select>
-                  <button type="button" id="parent-query-submit-btn" class="px-3.5 py-2 bg-teal-700 hover:bg-teal-600 text-white font-extrabold rounded-lg text-xs sm:text-sm transition shadow flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="parent-query-submit-btn" class="px-4 py-2 bg-[#FFD803] hover:bg-[#FFE54C] text-[#232136] font-black border-2 border-[#232136] shadow-[2px_2px_0px_#232136] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0">
                     <i class="fa-solid fa-magnifying-glass"></i><span>查詢排程</span>
                   </button>
                 </div>
@@ -65,49 +75,61 @@
           </div>
 
           <!-- 摘要資訊列 -->
-          <div id="parent-query-summary-bar" class="px-3 sm:px-5 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <div id="parent-query-summary-bar" class="px-3 sm:px-5 py-2.5 bg-white border-b-2 border-[#232136] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-slate-800 text-sm" id="parent-summary-title">請選擇月份與選手</span>
-              <span id="parent-summary-grade-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#FFD803] border-2 border-[#232136] inline-block"></span>
+              <span class="font-black text-[#232136] text-sm sm:text-base" id="parent-summary-title">請選擇月份與選手</span>
+              <span id="parent-summary-grade-badge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#E3F6F5] text-[#232136] border-2 border-[#232136]"></span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg font-bold">
-                本月共 <b id="parent-summary-sessions" class="text-emerald-700 font-mono text-sm">0</b> 堂個練
+              <span class="bg-[#FFD803] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] text-[#232136] px-3 py-1 rounded-full font-black">
+                本月共 <b id="parent-summary-sessions" class="font-mono text-sm mx-0.5">0</b> 堂個練
               </span>
-              <span class="bg-sky-50 border border-sky-200 text-sky-900 px-2.5 py-1 rounded-lg font-bold">
-                上課 <b id="parent-summary-days" class="text-sky-700 font-mono text-sm">0</b> 天
+              <span class="bg-[#E3F6F5] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] text-[#232136] px-3 py-1 rounded-full font-black">
+                上課 <b id="parent-summary-days" class="font-mono text-sm mx-0.5">0</b> 天
               </span>
             </div>
           </div>
 
           <!-- 月曆行事曆主內容區 -->
-          <div class="relative flex-1 overflow-y-auto p-2.5 sm:p-4 bg-slate-100/80">
+          <div class="relative flex-1 overflow-y-auto p-2.5 sm:p-4 bg-[#E3F6F5]/65">
             <!-- 載入中遮罩 -->
-            <div id="parent-query-loading" class="hidden absolute inset-0 bg-white/80 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center gap-2">
-              <i class="fa-solid fa-spinner fa-spin text-2xl text-teal-600"></i>
-              <span class="text-xs font-bold text-teal-900">正在讀取當月雲端個練排程...</span>
+            <div id="parent-query-loading" class="hidden absolute inset-0 bg-white/85 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center gap-2">
+              <div class="w-11 h-11 rounded-full bg-[#FFD803] border-2 border-[#232136] shadow-[3px_3px_0px_#232136] flex items-center justify-center">
+                <i class="fa-solid fa-spinner fa-spin text-xl text-[#232136]"></i>
+              </div>
+              <span class="text-xs font-black text-[#232136]">正在讀取當月雲端個練排程...</span>
             </div>
 
             <!-- 行事曆外框（電腦滿版、手機可左右滑動完整檢視月曆格） -->
-            <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-x-auto">
+            <div class="bg-white rounded-2xl border-2 border-[#232136] shadow-[4px_4px_0px_#232136] overflow-x-auto">
               <div id="parent-calendar-container" class="min-w-[680px]"></div>
             </div>
 
             <!-- 底部圖例說明 -->
-            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 px-1">
-              <div class="flex flex-wrap items-center gap-3">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> 1對1 個練</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-100 border border-indigo-400 inline-block"></span> 1對2 個練</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-400 inline-block"></span> 今日日期</span>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#232136] px-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="flex items-center gap-1.5 bg-white px-2 py-0.5 rounded-full border-2 border-[#232136]">
+                  <span class="w-3 h-3 rounded bg-[#E3F6F5] border-2 border-[#232136] inline-block"></span> 1對1 個練
+                </span>
+                <span class="flex items-center gap-1.5 bg-white px-2 py-0.5 rounded-full border-2 border-[#232136]">
+                  <span class="w-3 h-3 rounded bg-[#FFF7C2] border-2 border-[#232136] inline-block"></span> 1對2 個練
+                </span>
+                <span class="flex items-center gap-1.5 bg-white px-2 py-0.5 rounded-full border-2 border-[#232136]">
+                  <span class="w-3 h-3 rounded-full bg-[#FFD803] border-2 border-[#232136] inline-block"></span> 今日日期
+                </span>
+                <span class="flex items-center gap-1.5 bg-white px-2 py-0.5 rounded-full border-2 border-[#232136]">
+                  <span class="w-3 h-3 rounded-full bg-[#FFE4E6] border-2 border-[#232136] inline-block"></span> 假日
+                </span>
               </div>
-              <span>※ 若時段有填寫細部時間備註（如 18:20-19:20），將同步顯示於卡片內</span>
+              <span class="text-[#232136]/80">※ 若時段有時間備註（如 18:20-19:20），將直接取代原整點時間顯示</span>
             </div>
           </div>
 
           <!-- 底部關閉列 -->
-          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
-            <span class="text-[11px] text-slate-500"><i class="fa-solid fa-circle-info mr-1 text-teal-600"></i>僅顯示所選選手之個人練習時段排程</span>
-            <button type="button" id="close-parent-query-bottom-btn" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition shadow-xs">
+          <div class="px-4 py-2.5 bg-white border-t-2 border-[#232136] flex items-center justify-between shrink-0">
+            <span class="text-[11px] font-bold text-[#232136]/75"><i class="fa-solid fa-circle-info mr-1 text-[#232136]"></i>僅顯示所選選手之個人練習時段排程</span>
+            <button type="button" id="close-parent-query-bottom-btn" class="px-4 py-1.5 bg-[#FFD803] hover:bg-[#FFE54C] text-[#232136] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-xl text-xs font-black transition">
               關閉視窗
             </button>
           </div>
@@ -260,7 +282,7 @@
     const selectedStudent = normalizeStudentToken(parentStudentSelect.value);
 
     if (!/^\d{4}-\d{2}$/.test(ymStr)) {
-      parentCalendarContainer.innerHTML = '<div class="p-8 text-center text-slate-400 text-sm">請先選擇有效的查詢月份</div>';
+      parentCalendarContainer.innerHTML = '<div class="p-8 text-center text-[#232136]/70 font-bold text-sm">請先選擇有效的查詢月份</div>';
       return;
     }
 
@@ -275,12 +297,12 @@
       parentSummarySessions.innerText = '0';
       parentSummaryDays.innerText = '0';
       parentCalendarContainer.innerHTML = `
-        <div class="p-10 text-center bg-slate-50/70">
-          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-teal-100 text-teal-700 mb-2 text-xl">
-            <i class="fa-solid fa-user-check"></i>
+        <div class="p-10 text-center bg-white">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#FFD803] border-2 border-[#232136] shadow-[3px_3px_0px_#232136] text-[#232136] mb-3 text-2xl">
+            ☀️
           </div>
-          <p class="text-sm font-bold text-slate-700">請於上方「2. 選擇選手名單」點選欲查詢的選手</p>
-          <p class="text-xs text-slate-500 mt-1">選定後將自動帶出 ${year} 年 ${month} 月該選手的所有個人練習月曆排程</p>
+          <p class="text-sm font-black text-[#232136]">請於上方「2. 選擇選手名單」點選欲查詢的選手</p>
+          <p class="text-xs font-semibold text-[#232136]/70 mt-1">選定後將自動帶出 ${year} 年 ${month} 月該選手的所有個人練習月曆排程</p>
         </div>
       `;
       return;
@@ -342,21 +364,21 @@
     parentSummarySessions.innerText = totalSessionsCount;
     parentSummaryDays.innerText = totalActiveDays;
 
-    // 繪製週日～週六標頭
+    // 繪製週日～週六標頭（深海軍藍文字配冰薄荷底色，假日微亮黃標示）
     const weekHeaders = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
-    let html = `<div class="grid grid-cols-7 bg-teal-900 text-white text-center text-xs font-extrabold border-b border-teal-800">`;
+    let html = `<div class="grid grid-cols-7 bg-[#E3F6F5] text-[#232136] text-center text-xs font-black border-b-2 border-[#232136]">`;
     weekHeaders.forEach((w, idx) => {
-      const weekendColor = (idx === 0 || idx === 6) ? 'text-amber-300' : 'text-white';
-      html += `<div class="py-2 border-r border-teal-800/80 last:border-r-0 ${weekendColor}">${w}</div>`;
+      const weekendStyle = (idx === 0 || idx === 6) ? 'bg-[#FFE4E6] text-[#9F1239]' : 'text-[#232136]';
+      html += `<div class="py-2.5 border-r-2 border-[#232136]/20 last:border-r-0 ${weekendStyle}">${w}</div>`;
     });
     html += `</div>`;
 
     // 繪製月曆日期格
-    html += `<div class="grid grid-cols-7 divide-x divide-y divide-slate-200 border-b border-slate-200">`;
+    html += `<div class="grid grid-cols-7 divide-x divide-y divide-[#232136]/20 border-b border-[#232136]/20">`;
 
     // 前置空白格
     for (let blank = 0; blank < firstDayWeekday; blank++) {
-      html += `<div class="min-h-[104px] bg-slate-50/90 p-1.5"></div>`;
+      html += `<div class="min-h-[108px] bg-[#F4FBFB] p-1.5"></div>`;
     }
 
     for (let d = 1; d <= daysInMonth; d++) {
@@ -368,39 +390,51 @@
       const hasClass = matches.length > 0;
 
       let cellBg = hasClass
-        ? 'bg-emerald-50/45'
-        : (isWeekend ? 'bg-slate-50/50' : 'bg-white');
+        ? 'bg-[#FFFFFF]'
+        : (isWeekend ? 'bg-[#FFF9FA]' : 'bg-[#FAFEFE]');
       if (isToday) {
-        cellBg += ' ring-2 ring-inset ring-amber-400';
+        cellBg += ' ring-[3px] ring-inset ring-[#FFD803] bg-[#FFFDF0]';
       }
 
-      const dayNumBadge = isToday
-        ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow-2xs">${d}</span>`
-        : `<span class="font-mono font-extrabold text-xs ${hasClass ? 'text-teal-900' : (isWeekend ? 'text-rose-500' : 'text-slate-600')}">${d}</span>`;
+      // 圓形日期徽章：放大字體並區別今日 / 假日 / 平日有課 / 平日無課
+      let dayNumBadge = '';
+      if (isToday) {
+        dayNumBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FFD803] text-[#232136] border-2 border-[#232136] shadow-[1.5px_1.5px_0px_#232136] font-mono font-black text-sm leading-none">${d}</span>`;
+      } else if (isWeekend) {
+        dayNumBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FFE4E6] text-[#9F1239] border-2 border-[#232136] font-mono font-black text-sm leading-none">${d}</span>`;
+      } else if (hasClass) {
+        dayNumBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#E3F6F5] text-[#232136] border-2 border-[#232136] font-mono font-black text-sm leading-none">${d}</span>`;
+      } else {
+        dayNumBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-[#232136]/75 border border-[#232136]/30 font-mono font-extrabold text-sm leading-none">${d}</span>`;
+      }
 
       const countTag = hasClass
-        ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-teal-700 text-white">${matches.length}堂</span>`
+        ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#232136] text-[#FFD803]">${matches.length}堂</span>`
         : '';
 
       let itemsHtml = '';
       matches.forEach(item => {
+        // 1對1：冰薄荷藍底 + 深海軍藍線框；1對2：暖黃底 + 深海軍藍線框
         const cardStyle = item.is1on2
-          ? 'bg-indigo-50 border-indigo-300 text-indigo-950'
-          : 'bg-emerald-100/90 border-emerald-400 text-emerald-950';
+          ? 'bg-[#FFF7C2] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] text-[#232136]'
+          : 'bg-[#E3F6F5] border-2 border-[#232136] shadow-[2px_2px_0px_#232136] text-[#232136]';
         const badgeStyle = item.is1on2
-          ? 'bg-indigo-600 text-white'
-          : 'bg-emerald-700 text-white';
+          ? 'bg-[#FFD803] text-[#232136] border border-[#232136]'
+          : 'bg-[#232136] text-white';
         const typeText = item.is1on2 ? '1對2' : '1對1';
 
+        // 若有時間備註，僅顯示時間備註，不重複顯示原整點時間
+        const displayTime = item.timeNote ? item.timeNote : item.timeSlot;
+        const timeIcon = item.timeNote ? '⏰ ' : '';
+
         itemsHtml += `
-          <div class="mt-1.5 p-1.5 rounded-lg border ${cardStyle} shadow-2xs text-left leading-tight">
+          <div class="mt-2 p-1.5 rounded-xl ${cardStyle} text-left leading-tight">
             <div class="flex items-center justify-between gap-1">
-              <span class="font-mono font-black text-[11px] tracking-tight">${item.timeSlot}</span>
-              <span class="text-[9px] font-extrabold px-1 py-0.2 rounded ${badgeStyle} shrink-0">${typeText}</span>
+              <span class="font-mono font-black text-[11px] tracking-tight">${timeIcon}${displayTime}</span>
+              <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${badgeStyle} shrink-0">${typeText}</span>
             </div>
-            ${item.is1on2 && item.partnerText ? `<div class="mt-0.5 text-[10px] font-extrabold text-indigo-700 bg-indigo-100/80 px-1.5 py-0.5 rounded inline-block">🤝 ${item.partnerText}</div>` : ''}
-            ${item.timeNote ? `<div class="text-[10px] font-mono font-bold text-rose-700 mt-0.5">⏰ ${item.timeNote}</div>` : ''}
-            <div class="mt-0.5 flex items-center justify-between text-[10px] font-bold opacity-90">
+            ${item.is1on2 && item.partnerText ? `<div class="mt-1 text-[10px] font-black text-[#232136] bg-white border border-[#232136]/40 px-1.5 py-0.5 rounded-lg inline-block">🤝 ${item.partnerText}</div>` : ''}
+            <div class="mt-1 flex items-center justify-between text-[10px] font-extrabold text-[#232136]/90">
               <span>📍 ${item.court}</span>
               <span>🏸 ${item.coach}</span>
             </div>
@@ -409,8 +443,8 @@
       });
 
       html += `
-        <div class="min-h-[112px] p-1.5 flex flex-col ${cellBg} transition">
-          <div class="flex items-center justify-between">
+        <div class="min-h-[118px] p-1.5 flex flex-col ${cellBg} transition">
+          <div class="flex items-center justify-between gap-1">
             ${dayNumBadge}
             ${countTag}
           </div>
@@ -425,7 +459,7 @@
     const totalCells = firstDayWeekday + daysInMonth;
     const trailingBlanks = (7 - (totalCells % 7)) % 7;
     for (let b = 0; b < trailingBlanks; b++) {
-      html += `<div class="min-h-[104px] bg-slate-50/90 p-1.5"></div>`;
+      html += `<div class="min-h-[108px] bg-[#F4FBFB] p-1.5"></div>`;
     }
 
     html += `</div>`;

@@ -30,7 +30,7 @@ function updateAdminUIState() {
     autoGradePreview.classList.add('hidden');
     adminLockIcon.className = 'fa-solid fa-lock';
     adminBtnText.innerText = '管理員登入';
-    adminLoginBtn.className = 'bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs transition shadow-sm flex items-center gap-1 shrink-0';
+    adminLoginBtn.className = 'bg-[#F3D2C1] hover:bg-[#f8e0d4] text-[#001858] font-black px-2.5 py-1 rounded-xl text-xs transition border-2 border-[#001858] shadow-[2px_2px_0px_#001858] flex items-center gap-1 shrink-0';
     selectedCells.clear();
     updateActionBar();
   }
@@ -303,14 +303,14 @@ function updateViewModeUI() {
     modeIcon.className = 'fa-solid fa-desktop';
     modeText.innerText = '切換電腦模式';
     modeBadge.innerText = '手機清單模式';
-    modeBadge.className = 'text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-medium border border-amber-500/40 shrink-0';
+    modeBadge.className = 'text-[10px] bg-[#F582AE] text-[#001858] px-2 py-0.5 rounded-full font-black border-2 border-[#001858] shrink-0';
     mainContainer.className = 'bg-transparent rounded-none shadow-none border-none overflow-visible w-full';
     gridTable.className = 'block space-y-3 w-full';
   } else {
     modeIcon.className = 'fa-solid fa-mobile-screen-button';
     modeText.innerText = '切換手機模式';
     modeBadge.innerText = 'Excel 模式';
-    modeBadge.className = 'text-[10px] bg-emerald-700/80 text-emerald-200 px-1.5 py-0.5 rounded font-normal border border-emerald-600 shrink-0';
+    modeBadge.className = 'text-[10px] bg-white text-[#001858] px-2 py-0.5 rounded-full font-bold border-2 border-[#001858] shrink-0';
     mainContainer.className = 'bg-white rounded-lg shadow-md border border-slate-300 overflow-x-auto flex-1 flex flex-col w-full';
     gridTable.className = isNightOnly
       ? 'divide-y divide-slate-200 flex-1 flex flex-col w-full min-w-0'
@@ -367,8 +367,8 @@ function renderDateTabs() {
     const tab = document.createElement('button');
     tab.className = `px-3 py-1 rounded-t-md text-xs transition border-t border-x shrink-0 ${
       isActive
-        ? 'bg-[#f7ff00] text-slate-950 border-amber-500 font-black shadow-md ring-2 ring-amber-400/90 scale-[1.03]'
-        : 'bg-slate-200 hover:bg-slate-100 text-slate-600 font-medium border-transparent'
+        ? 'bg-[#F582AE] text-[#001858] border-2 border-[#001858] font-black shadow-[2px_2px_0px_#001858] scale-[1.03]'
+        : 'bg-white hover:bg-[#F3D2C1]/60 text-[#172C66] font-bold border-2 border-[#001858]/30'
     }`;
     if (isActive) {
       tab.style.backgroundColor = '#f7ff00';
@@ -432,9 +432,9 @@ function renderGrid() {
       courtCard.className = 'mb-4 bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden';
       let subTitleInfo = isNightOnly ? '18:00 ~ 21:00 時段' : '07:00 ~ 21:00 時段';
       let cardHeaderHtml = `
-        <div class="bg-emerald-900 text-white font-bold px-3 py-2 text-xs flex items-center justify-between">
-          <span><i class="fa-solid fa-vector-square mr-1.5 text-amber-400"></i> ${courtName}</span>
-          <span class="text-[10px] text-emerald-200 font-normal">${subTitleInfo}</span>
+        <div class="bg-[#001858] text-[#FEF6E4] font-black px-3 py-2 text-xs flex items-center justify-between border-b-2 border-[#001858]">
+          <span><i class="fa-solid fa-vector-square mr-1.5 text-[#F582AE]"></i> ${courtName}</span>
+          <span class="text-[10px] text-[#8BD3DD] font-bold">${subTitleInfo}</span>
         </div>
         <div class="grid grid-cols-1 divide-y divide-slate-100">
       `;
@@ -450,36 +450,36 @@ function renderGrid() {
 
         if (booking) {
           if (booking.type === 'club') {
-            slotBg = 'bg-amber-50 hover:bg-amber-100/80';
-            statusText = `<span class="text-xs font-bold text-amber-800"><i class="fa-solid fa-users mr-1"></i>社團包場</span>`;
+            slotBg = 'bg-[#CFAF7B]/90 hover:bg-[#CFAF7B]';
+            statusText = `<span class="text-xs font-black text-[#001858]"><i class="fa-solid fa-users mr-1 text-[#172C66]"></i>社團包場</span>`;
           } else if (booking.type === 'other') {
-            slotBg = 'bg-purple-50 hover:bg-purple-100/80';
+            slotBg = 'bg-[#FFC512]/90 hover:bg-[#FFC512]';
             statusText = `
               <div class="text-right break-words whitespace-normal leading-snug">
-                <span class="text-xs font-bold text-purple-900"><i class="fa-solid fa-bookmark mr-1 text-purple-600"></i>${booking.otherNote || '其他用途'}</span>
+                <span class="text-xs font-black text-[#001858]"><i class="fa-solid fa-bookmark mr-1 text-[#001858]"></i>${booking.otherNote || '其他用途'}</span>
               </div>
             `;
           } else {
-            slotBg = 'bg-emerald-50 hover:bg-emerald-100/80';
-            const coachStr = booking.coach ? `<span class="text-emerald-800 font-normal ml-1 inline-block">(${booking.coach})</span>` : '';
+            slotBg = 'bg-[#0485D1] hover:bg-[#0374b8] text-white';
+            const coachStr = booking.coach ? `<span class="text-white/90 font-bold ml-1 inline-block">(${booking.coach})</span>` : '';
             statusText = `
               <div class="text-right break-words whitespace-normal leading-snug">
-                <span class="text-xs font-bold text-emerald-900">${booking.student}</span>${coachStr}
-                ${booking.timeNote ? `<div class="text-[11px] text-emerald-700 font-mono mt-0.5">${booking.timeNote}</div>` : ''}
+                <span class="text-xs font-black text-white">${booking.student}</span>${coachStr}
+                ${booking.timeNote ? `<div class="text-[11px] text-[#FEF6E4] font-bold font-mono mt-0.5">${booking.timeNote}</div>` : ''}
               </div>
             `;
           }
         }
 
         if (isSelected) {
-          slotBg = 'bg-emerald-200/90 border-l-4 border-emerald-600';
+          slotBg = 'bg-[#F582AE]/40 border-l-4 border-[#001858]';
         }
 
         cardSlotsHtml += `
           <div class="px-3 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition ${slotBg}" data-key="${slotKey}">
             <div class="flex items-center gap-1.5 shrink-0">
               <div class="text-xs font-mono font-semibold text-slate-600">${time}</div>
-              ${isSelected ? `<i class="fa-solid fa-circle-check text-emerald-700 text-xs"></i>` : ''}
+              ${isSelected ? `<i class="fa-solid fa-circle-check text-[#001858] text-xs"></i>` : ''}
             </div>
             <div class="flex-1 min-w-0 flex justify-end">${statusText}</div>
           </div>
@@ -491,9 +491,9 @@ function renderGrid() {
     });
   } else {
     const headerRow = document.createElement('div');
-    headerRow.className = 'flex bg-slate-100 text-slate-700 font-semibold border-b border-slate-300 sticky-header';
+    headerRow.className = 'flex bg-[#F3D2C1] text-[#001858] font-black border-b-2 border-[#001858] sticky-header';
 
-    let headerHtml = `<div class="w-16 sm:w-24 xl:w-28 p-1.5 sm:p-2 text-center bg-slate-200 border-r border-slate-300 shrink-0 sticky-col font-black flex items-center justify-center text-xs sm:text-sm text-slate-800">場地 / 時間</div>`;
+    let headerHtml = `<div class="w-16 sm:w-24 xl:w-28 p-1.5 sm:p-2 text-center bg-[#8BD3DD] border-r-2 border-[#001858] shrink-0 sticky-col font-black flex items-center justify-center text-xs sm:text-sm text-[#001858]">場地 / 時間</div>`;
     activeSlots.forEach(({ time }) => {
       const shortTime = time.replace(' ~ ', '-');
       headerHtml += `<div class="flex-1 min-w-[96px] lg:min-w-0 p-1.5 sm:p-2 text-center border-r border-slate-200 text-xs sm:text-xs xl:text-sm font-black font-mono leading-tight text-slate-800 tracking-tight flex items-center justify-center">${shortTime}</div>`;
@@ -503,9 +503,9 @@ function renderGrid() {
 
     COURTS.forEach((courtName, cIdx) => {
       const row = document.createElement('div');
-      row.className = 'flex flex-1 border-b border-slate-200 hover:bg-slate-50/50 transition min-h-[68px]';
+      row.className = 'flex flex-1 border-b border-[#001858]/20 hover:bg-[#FEF6E4]/60 transition min-h-[68px]';
 
-      let rowHtml = `<div class="w-16 sm:w-24 xl:w-28 p-1.5 sm:p-2 text-center bg-slate-100 font-black text-slate-800 border-r border-slate-300 shrink-0 sticky-col flex items-center justify-center text-xs sm:text-sm xl:text-base">${courtName}</div>`;
+      let rowHtml = `<div class="w-16 sm:w-24 xl:w-28 p-1.5 sm:p-2 text-center bg-[#FEF6E4] font-black text-[#001858] border-r-2 border-[#001858] shrink-0 sticky-col flex items-center justify-center text-xs sm:text-sm xl:text-base">${courtName}</div>`;
 
       activeSlots.forEach(({ time, originalIdx }) => {
         const slotKey = `${cIdx}_${originalIdx}`;
@@ -517,21 +517,21 @@ function renderGrid() {
 
         if (booking) {
           if (booking.type === 'club') {
-            cellClass = 'bg-amber-100/90 hover:bg-amber-200/90 border-amber-300 text-amber-900 font-bold';
+            cellClass = 'bg-[#CFAF7B] hover:bg-[#c39f65] border-[#001858]/20 text-[#001858] font-black';
             contentHtml = `<div class="text-xs leading-snug break-words whitespace-normal">社團包場</div>`;
           } else if (booking.type === 'other') {
-            cellClass = 'bg-purple-100/90 hover:bg-purple-200/90 border-purple-300 text-purple-900 font-bold';
+            cellClass = 'bg-[#FFC512] hover:bg-[#eab208] border-[#001858]/20 text-[#001858] font-black';
             contentHtml = `
               <div class="text-xs leading-snug break-words whitespace-normal w-full">${booking.otherNote || '其他用途'}</div>
             `;
           } else {
-            cellClass = 'bg-emerald-100/90 hover:bg-emerald-200/90 border-emerald-300 text-emerald-900';
+            cellClass = 'bg-[#0485D1] hover:bg-[#0374b8] border-[#001858]/20 text-white font-black';
             const formattedStudent = formatStudentNamesHtml(booking.student);
-            const coachStr = booking.coach ? `<span class="text-[11px] xl:text-xs block opacity-90 text-emerald-800 font-normal leading-tight mt-0.5 break-words whitespace-normal">(${booking.coach})</span>` : '';
+            const coachStr = booking.coach ? `<span class="text-[11px] xl:text-xs block text-white/95 font-bold leading-tight mt-0.5 break-words whitespace-normal">(${booking.coach})</span>` : '';
             contentHtml = `
               <div class="font-bold text-xs xl:text-sm leading-snug break-words whitespace-normal w-full">${formattedStudent}</div>
               ${coachStr}
-              ${booking.timeNote ? `<div class="text-[10px] text-emerald-800 font-mono leading-tight mt-0.5 break-words whitespace-normal">${booking.timeNote}</div>` : ''}
+              ${booking.timeNote ? `<div class="text-[10px] text-[#FEF6E4] font-mono font-bold leading-tight mt-0.5 break-words whitespace-normal">${booking.timeNote}</div>` : ''}
             `;
           }
         } else {
@@ -540,13 +540,13 @@ function renderGrid() {
         }
 
         if (isSelected) {
-          cellClass += ' ring-2 ring-emerald-600 ring-inset bg-emerald-200/80';
+          cellClass += ' ring-2 ring-[#001858] ring-inset bg-[#F582AE]/40';
         }
 
         rowHtml += `
           <div class="flex-1 min-w-[96px] lg:min-w-0 px-1.5 py-2 border-r border-slate-200 flex flex-col justify-center items-center text-center transition relative ${cellClass}" data-key="${slotKey}">
             ${contentHtml}
-            ${isSelected ? `<i class="fa-solid fa-circle-check absolute top-1 right-1 text-emerald-700 text-[10px]"></i>` : ''}
+            ${isSelected ? `<i class="fa-solid fa-circle-check absolute top-1 right-1 text-[#001858] text-[10px]"></i>` : ''}
           </div>
         `;
       });
@@ -685,13 +685,13 @@ function setBookingType(type) {
   otherFields.classList.add('hidden');
 
   if (type === 'personal') {
-    typePersonalBtn.className = 'py-1.5 px-2 border border-emerald-600 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-medium text-center transition';
+    typePersonalBtn.className = 'py-1.5 px-2 border-2 border-[#001858] bg-[#0485D1] text-white rounded-xl text-xs font-black text-center transition shadow-[1.5px_1.5px_0px_#001858]';
     personalFields.classList.remove('hidden');
   } else if (type === 'club') {
-    typeClubBtn.className = 'py-1.5 px-2 border border-amber-600 bg-amber-50 text-amber-700 rounded-lg text-xs font-medium text-center transition';
+    typeClubBtn.className = 'py-1.5 px-2 border-2 border-[#001858] bg-[#CFAF7B] text-[#001858] rounded-xl text-xs font-black text-center transition shadow-[1.5px_1.5px_0px_#001858]';
     clubFields.classList.remove('hidden');
   } else if (type === 'other') {
-    typeOtherBtn.className = 'py-1.5 px-2 border border-purple-600 bg-purple-50 text-purple-700 rounded-lg text-xs font-medium text-center transition';
+    typeOtherBtn.className = 'py-1.5 px-2 border-2 border-[#001858] bg-[#FFC512] text-[#001858] rounded-xl text-xs font-black text-center transition shadow-[1.5px_1.5px_0px_#001858]';
     otherFields.classList.remove('hidden');
   }
   updateAutoGradePreview();
